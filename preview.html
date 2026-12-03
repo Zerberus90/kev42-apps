@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e2022">
+<title>Meine Webapps</title>
+
+<style>
+:root {
+    --bg: #1e2022;
+    --panel: #292d2e;
+    --green: #4a6b48;
+    --green-light: #6f936c;
+    --text: #f2f3ef;
+    --muted: #a4aaa2;
+    --border: #3a403b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    position: relative;
+    padding: 55px 20px 35px;
+    text-align: center;
+    background: linear-gradient(180deg, #29332b, var(--bg));
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 46px);
+}
+
+header p {
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+.language-switch {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.language-switch:hover {
+    border-color: var(--green-light);
+}
+
+.container {
+    width: min(1100px, 92%);
+    margin: 0 auto;
+    padding-bottom: 60px;
+}
+
+.projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.project {
+    display: flex;
+    flex-direction: column;
+    min-height: 190px;
+    padding: 23px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: transform .2s, border-color .2s;
+}
+
+.project:hover {
+    transform: translateY(-4px);
+    border-color: var(--green-light);
+}
+
+.project-icon {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.project h2 {
+    margin: 0 0 9px;
+    font-size: 20px;
+}
+
+.project p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 20px;
+}
+
+.category {
+    color: var(--green-light);
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.open-link {
+    display: inline-block;
+    margin-top: auto;
+    padding: 11px 15px;
+    text-align: center;
+    text-decoration: none;
+    color: white;
+    background: var(--green);
+    border-radius: 9px;
+    font-weight: bold;
+}
+
+.open-link:hover {
+    background: var(--green-light);
+}
+
+.empty {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    text-align: center;
+    padding: 40px;
+}
+
+footer {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button class="language-switch" id="languageSwitch">
+        🇬🇧 English
+    </button>
+
+    <h1>👾 Meine Webapps</h1>
+    <p>Alle meine Projekte an einem Ort.</p>
+</header>
+
+<main class="container">
+    <section class="projects" id="projects"></section>
+</main>
+
+<footer id="footer">
+    Meine persönliche Webapp-Sammlung
+</footer>
+
+<script>
+
+// ==========================================
+// MEINE PROJEKTE
+// ==========================================
+
+const MEINE_PROJEKTE = [
+    {
+        name: "Tagesquest",
+        icon: "🧭",
+        category: {
+            de: "Produktivität",
+            en: "Productivity"
+        },
+        description: {
+            de: "Deine täglichen Quests und kleinen Herausforderungen.",
+            en: "Your daily quests and little challenges."
+        },
+        url: "https://zerberus90.github.io/Action/Reiseapp.html"
+    },
+
+    /*
+    {
+        name: "Projekt 2",
+        icon: "🎮",
+        category: {
+            de: "Spiele",
+            en: "Games"
+        },
+        description: {
+            de: "Beschreibung deines zweiten Projekts.",
+            en: "Description of your second project."
+        },
+        url: "https://DEIN-LINK-HIER.de"
+    },
+    */
+];
+
+// ==========================================
+// SPRACHE
+// ==========================================
+
+const translations = {
+    de: {
+        title: "👾 Meine Webapps",
+        subtitle: "Alle meine Projekte an einem Ort.",
+        footer: "Meine persönliche Webapp-Sammlung",
+        open: "App öffnen →",
+        empty: "Keine Projekte vorhanden.",
+        switch: "🇬🇧 English"
+    },
+    en: {
+        title: "👾 My Web Apps",
+        subtitle: "All my projects in one place.",
+        footer: "My personal web app collection",
+        open: "Open app →",
+        empty: "No projects available.",
+        switch: "🇩🇪 Deutsch"
+    }
+};
+
+let currentLanguage = localStorage.getItem("webapp-language") || "de";
+
+const projectContainer = document.getElementById("projects");
+const languageSwitch = document.getElementById("languageSwitch");
+
+function updateLanguage() {
+    const t = translations[currentLanguage];
+
+    document.documentElement.lang = currentLanguage;
+    document.title = currentLanguage === "de"
+        ? "Meine Webapps"
+        : "My Web Apps";
+
+    document.querySelector("header h1").textContent = t.title;
+    document.querySelector("header p").textContent = t.subtitle;
+    document.getElementById("footer").textContent = t.footer;
+
+    languageSwitch.textContent = t.switch;
+
+    renderProjects();
+}
+
+function renderProjects() {
+    const t = translations[currentLanguage];
+
+    projectContainer.replaceChildren();
+
+    if (MEINE_PROJEKTE.length === 0) {
+        const message = document.createElement("div");
+        message.className = "empty";
+        message.textContent = t.empty;
+        projectContainer.appendChild(message);
+        return;
+    }
+
+    MEINE_PROJEKTE.forEach(project => {
+        const card = document.createElement("article");
+        card.className = "project";
+
+        const icon = document.createElement("div");
+        icon.className = "project-icon";
+        icon.textContent = project.icon;
+
+        const categoryLabel = document.createElement("div");
+        categoryLabel.className = "category";
+        categoryLabel.textContent =
+            project.category[currentLanguage];
+
+        const title = document.createElement("h2");
+        title.textContent = project.name;
+
+        const description = document.createElement("p");
+        description.textContent =
+            project.description[currentLanguage];
+
+        const link = document.createElement("a");
+        link.className = "open-link";
+        link.textContent = t.open;
+        link.href = project.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        card.append(icon, categoryLabel, title, description, link);
+        projectContainer.appendChild(card);
+    });
+}
+
+// ==========================================
+// SPRACHE UMSCHALTEN
+// ==========================================
+
+languageSwitch.addEventListener("click", () => {
+    currentLanguage = currentLanguage === "de" ? "en" : "de";
+
+    localStorage.setItem("webapp-language", currentLanguage);
+
+    updateLanguage();
+});
+
+// ==========================================
+// START
+// ==========================================
+
+updateLanguage();
+
+</script>
+
+</body>
+</html>
