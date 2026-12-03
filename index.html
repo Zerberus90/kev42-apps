@@ -1,24 +1,32 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1e2022">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#343b36">
 <title>Meine Webapps</title>
 
 <style>
 :root {
-    --bg: #1e2022;
-    --panel: #292d2e;
-    --green: #4a6b48;
-    --green-light: #6f936c;
-    --text: #f2f3ef;
-    --muted: #a4aaa2;
-    --border: #3a403b;
+    --bg: #343b36;
+    --panel: rgba(57, 68, 61, .91);
+    --panel-hover: rgba(69, 84, 72, .97);
+    --green: #729b70;
+    --green-light: #a4c99b;
+    --text: #f5f6f1;
+    --muted: #c0c9c0;
+    --border: rgba(200, 225, 195, .19);
 }
 
 * {
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    touch-action: pan-y;
+    overscroll-behavior: none;
 }
 
 body {
@@ -27,195 +35,388 @@ body {
     background: var(--bg);
     color: var(--text);
     font-family: Arial, sans-serif;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
 }
+
+/* HINTERGRUND */
+
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at 30% 20%,
+            #526e59,
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 80% 75%,
+            #426b68,
+            transparent 55%
+        ),
+        #343b36;
+}
+
+.liquid {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    left: -500px;
+    top: -500px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+
+    background: radial-gradient(
+        circle,
+        rgba(174, 215, 151, .65) 0%,
+        rgba(108, 183, 151, .4) 30%,
+        rgba(83, 157, 145, .2) 55%,
+        transparent 75%
+    );
+
+    filter: blur(40px);
+    transform: translate(-50%, -50%);
+    transition: opacity .7s ease, background 1s ease;
+    will-change: left, top;
+}
+
+.background.active .liquid {
+    opacity: 1;
+}
+
+/* INHALT */
+
+header,
+main,
+footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* HEADER */
 
 header {
     position: relative;
-    padding: 55px 20px 35px;
     text-align: center;
-    background: linear-gradient(180deg, #29332b, var(--bg));
+    padding: 85px 20px 65px;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: var(--green-light);
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
 }
 
 header h1 {
     margin: 0;
-    font-size: clamp(30px, 5vw, 46px);
+    font-size: clamp(36px, 6vw, 58px);
+    letter-spacing: -2px;
+}
+
+header h1 span {
+    color: var(--green-light);
 }
 
 header p {
     color: var(--muted);
-    margin-top: 12px;
+    margin-top: 16px;
+    font-size: 16px;
 }
 
 .language-switch {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    background: var(--panel);
+    top: 24px;
+    right: 25px;
+    background: rgba(50, 62, 54, .85);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 13px;
+    border-radius: 12px;
+    padding: 11px 15px;
     font-size: 14px;
     cursor: pointer;
+    transition: .2s;
 }
 
 .language-switch:hover {
+    background: var(--panel-hover);
     border-color: var(--green-light);
+    transform: translateY(-2px);
 }
 
+/* CONTAINER */
+
 .container {
-    width: min(1100px, 92%);
+    width: min(1050px, 90%);
     margin: 0 auto;
-    padding-bottom: 60px;
+    padding-bottom: 70px;
 }
+
+/* APP-KARTEN */
 
 .projects {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 18px;
-    margin-top: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
 }
 
 .project {
+    position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 190px;
-    padding: 23px;
+    min-height: 265px;
+    padding: 26px;
+
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    transition: transform .2s, border-color .2s;
+    border-radius: 20px;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    box-shadow: 0 12px 35px rgba(15, 25, 18, .12);
+
+    transition:
+        transform .25s,
+        background .25s,
+        border-color .25s;
+
+    animation: appear .5s ease both;
 }
 
 .project:hover {
-    transform: translateY(-4px);
-    border-color: var(--green-light);
+    transform: translateY(-7px);
+    background: var(--panel-hover);
+    border-color: rgba(180, 218, 166, .5);
 }
 
 .project-icon {
-    font-size: 32px;
-    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    font-size: 34px;
+
+    background: rgba(153, 195, 139, .17);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    margin-bottom: 23px;
+
+    transition: transform .25s;
+}
+
+.project:hover .project-icon {
+    transform: rotate(-5deg) scale(1.08);
+}
+
+.category {
+    color: var(--green-light);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
 }
 
 .project h2 {
-    margin: 0 0 9px;
-    font-size: 20px;
+    margin: 0 0 11px;
+    font-size: 23px;
 }
 
 .project p {
     color: var(--muted);
     font-size: 14px;
-    line-height: 1.5;
-    margin: 0 0 20px;
-}
-
-.category {
-    color: var(--green-light);
-    font-size: 12px;
-    margin-bottom: 10px;
+    line-height: 1.65;
+    margin: 0 0 25px;
+    -webkit-user-select: text;
+    user-select: text;
 }
 
 .open-link {
-    display: inline-block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-top: auto;
-    padding: 11px 15px;
-    text-align: center;
+    padding: 13px 16px;
+
     text-decoration: none;
     color: white;
-    background: var(--green);
-    border-radius: 9px;
+    background: #668d61;
+    border-radius: 11px;
+
     font-weight: bold;
+    font-size: 14px;
+    transition: .2s;
 }
 
 .open-link:hover {
-    background: var(--green-light);
+    background: #82a97b;
+    box-shadow: 0 5px 20px rgba(104, 141, 97, .25);
 }
 
-.empty {
-    grid-column: 1 / -1;
-    color: var(--muted);
-    text-align: center;
-    padding: 40px;
+.open-arrow {
+    font-size: 18px;
+    transition: transform .2s;
 }
+
+.open-link:hover .open-arrow {
+    transform: translateX(5px);
+}
+
+/* FOOTER */
 
 footer {
+    border-top: 1px solid var(--border);
     color: var(--muted);
     text-align: center;
-    padding: 25px;
-    font-size: 13px;
+    padding: 27px 15px;
+    font-size: 12px;
+}
+
+/* ANIMATION */
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    header {
+        padding: 100px 20px 45px;
+    }
+
+    header h1 {
+        letter-spacing: -1.5px;
+    }
+
+    .language-switch {
+        top: 18px;
+        right: 18px;
+    }
+
+    .projects {
+        grid-template-columns: 1fr;
+    }
+
+    .project {
+        min-height: 250px;
+    }
+
+    .liquid {
+        width: 300px;
+        height: 300px;
+        filter: blur(35px);
+    }
+}
+
+/* BEWEGUNG REDUZIEREN */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
 </style>
 </head>
 
 <body>
 
+<div class="background" id="background" aria-hidden="true">
+    <div class="liquid" id="liquid"></div>
+</div>
+
 <header>
+
     <button class="language-switch" id="languageSwitch">
         🇬🇧 English
     </button>
 
-    <h1>👾 Meine Webapps</h1>
-    <p>Alle meine Projekte an einem Ort.</p>
+    <div class="eyebrow" id="eyebrow">
+        MEIN DIGITALER RAUM
+    </div>
+
+    <h1 id="mainTitle">
+        👾 Meine <span>Webapps</span>
+    </h1>
+
+    <p id="subtitle">
+        Alle meine Projekte an einem Ort.
+    </p>
+
 </header>
 
 <main class="container">
+
     <section class="projects" id="projects"></section>
+
 </main>
 
 <footer id="footer">
-    Meine persönliche Webapp-Sammlung
+    Meine persönliche Webapp-Sammlung · Mit ❤️ gebaut
 </footer>
 
 <script>
 
 // ==========================================
-// MEINE PROJEKTE
+// PROJEKTE
 // ==========================================
 
 const MEINE_PROJEKTE = [
+
     {
         name: "Tagesquest",
         icon: "🧭",
+
         category: {
             de: "Produktivität",
             en: "Productivity"
         },
+
         description: {
             de: "Deine täglichen Quests und kleinen Herausforderungen auf einer Reise.",
             en: "Your daily quests and little challenges on your journey."
         },
+
         url: "https://zerberus90.github.io/Action/Reiseapp.html"
     },
 
-{
-    name: "Fotospass",
-    icon: "📸",
-    category: {
-        de: "Spiele",
-        en: "Games"
-    },
-    description: {
-        de: "Kleine Foto-Challenges und jede Menge Quatsch für unterwegs.",
-        en: "Fun photo challenges and plenty of silly moments on the go."
-    },
-    url: "https://zerberus90.github.io/Fotospa/"
-}
-
-    /*
     {
-        name: "Projekt 2",
-        icon: "🎮",
+        name: "Fotospass",
+        icon: "📸",
+
         category: {
             de: "Spiele",
             en: "Games"
         },
+
         description: {
-            de: "Beschreibung deines zweiten Projekts.",
-            en: "Description of your second project."
+            de: "Kleine Foto-Challenges und jede Menge Quatsch für unterwegs.",
+            en: "Fun photo challenges and plenty of silly moments on the go."
         },
-        url: "https://DEIN-LINK-HIER.de"
-    },
-    */
+
+        url: "https://zerberus90.github.io/Fotospa/"
+    }
+
 ];
 
 // ==========================================
@@ -223,40 +424,61 @@ const MEINE_PROJEKTE = [
 // ==========================================
 
 const translations = {
+
     de: {
-        title: "👾 Meine Webapps",
+        eyebrow: "MEIN DIGITALER RAUM",
+        title: '👾 Meine <span>Webapps</span>',
         subtitle: "Alle meine Projekte an einem Ort.",
-        footer: "Meine persönliche Webapp-Sammlung",
-        open: "App öffnen →",
-        empty: "Keine Projekte vorhanden.",
+        footer: "Meine persönliche Webapp-Sammlung · Mit ❤️ gebaut",
+        open: "App öffnen",
         switch: "🇬🇧 English"
     },
+
     en: {
-        title: "👾 My Web Apps",
+        eyebrow: "MY DIGITAL SPACE",
+        title: '👾 My <span>Web Apps</span>',
         subtitle: "All my projects in one place.",
-        footer: "My personal web app collection",
-        open: "Open app →",
-        empty: "No projects available.",
+        footer: "My personal web app collection · Made with ❤️",
+        open: "Open app",
         switch: "🇩🇪 Deutsch"
     }
+
 };
 
-let currentLanguage = localStorage.getItem("webapp-language") || "de";
+let currentLanguage =
+    localStorage.getItem("webapp-language") || "de";
 
-const projectContainer = document.getElementById("projects");
-const languageSwitch = document.getElementById("languageSwitch");
+if (!translations[currentLanguage]) {
+    currentLanguage = "de";
+}
+
+const projectContainer =
+    document.getElementById("projects");
+
+const languageSwitch =
+    document.getElementById("languageSwitch");
 
 function updateLanguage() {
+
     const t = translations[currentLanguage];
 
     document.documentElement.lang = currentLanguage;
+
     document.title = currentLanguage === "de"
         ? "Meine Webapps"
         : "My Web Apps";
 
-    document.querySelector("header h1").textContent = t.title;
-    document.querySelector("header p").textContent = t.subtitle;
-    document.getElementById("footer").textContent = t.footer;
+    document.getElementById("eyebrow").textContent =
+        t.eyebrow;
+
+    document.getElementById("mainTitle").innerHTML =
+        t.title;
+
+    document.getElementById("subtitle").textContent =
+        t.subtitle;
+
+    document.getElementById("footer").textContent =
+        t.footer;
 
     languageSwitch.textContent = t.switch;
 
@@ -264,21 +486,16 @@ function updateLanguage() {
 }
 
 function renderProjects() {
+
     const t = translations[currentLanguage];
 
     projectContainer.replaceChildren();
 
-    if (MEINE_PROJEKTE.length === 0) {
-        const message = document.createElement("div");
-        message.className = "empty";
-        message.textContent = t.empty;
-        projectContainer.appendChild(message);
-        return;
-    }
+    MEINE_PROJEKTE.forEach((project, index) => {
 
-    MEINE_PROJEKTE.forEach(project => {
         const card = document.createElement("article");
         card.className = "project";
+        card.style.animationDelay = (index * 0.1) + "s";
 
         const icon = document.createElement("div");
         icon.className = "project-icon";
@@ -298,27 +515,213 @@ function renderProjects() {
 
         const link = document.createElement("a");
         link.className = "open-link";
-        link.textContent = t.open;
         link.href = project.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
 
-        card.append(icon, categoryLabel, title, description, link);
+        const linkText = document.createElement("span");
+        linkText.textContent = t.open;
+
+        const arrow = document.createElement("span");
+        arrow.className = "open-arrow";
+        arrow.textContent = "→";
+
+        link.append(linkText, arrow);
+
+        card.append(
+            icon,
+            categoryLabel,
+            title,
+            description,
+            link
+        );
+
         projectContainer.appendChild(card);
+
     });
+
 }
 
-// ==========================================
-// SPRACHE UMSCHALTEN
-// ==========================================
-
 languageSwitch.addEventListener("click", () => {
-    currentLanguage = currentLanguage === "de" ? "en" : "de";
 
-    localStorage.setItem("webapp-language", currentLanguage);
+    currentLanguage =
+        currentLanguage === "de" ? "en" : "de";
+
+    localStorage.setItem(
+        "webapp-language",
+        currentLanguage
+    );
 
     updateLanguage();
+
 });
+
+// ==========================================
+// FLÜSSIGER FARB-EFFEKT
+// ==========================================
+
+const background =
+    document.getElementById("background");
+
+const liquid =
+    document.getElementById("liquid");
+
+let targetX = -500;
+let targetY = -500;
+
+let currentX = -500;
+let currentY = -500;
+
+// Verschiedene Farbwelten
+
+const colorSets = [
+
+    {
+        center: "rgba(174, 215, 151, .65)",
+        middle: "rgba(108, 183, 151, .4)",
+        outer: "rgba(83, 157, 145, .2)"
+    },
+
+    {
+        center: "rgba(245, 160, 145, .65)",
+        middle: "rgba(220, 112, 132, .4)",
+        outer: "rgba(185, 90, 130, .2)"
+    },
+
+    {
+        center: "rgba(145, 180, 245, .65)",
+        middle: "rgba(105, 145, 215, .4)",
+        outer: "rgba(90, 115, 190, .2)"
+    },
+
+    {
+        center: "rgba(225, 190, 130, .65)",
+        middle: "rgba(195, 145, 100, .4)",
+        outer: "rgba(165, 115, 90, .2)"
+    },
+
+    {
+        center: "rgba(195, 155, 235, .65)",
+        middle: "rgba(155, 115, 205, .4)",
+        outer: "rgba(125, 90, 175, .2)"
+    },
+
+    {
+        center: "rgba(120, 215, 205, .65)",
+        middle: "rgba(85, 175, 175, .4)",
+        outer: "rgba(65, 135, 155, .2)"
+    }
+
+];
+
+let currentColorIndex = 0;
+let touchCounter = 0;
+
+function changeLiquidColor() {
+
+    currentColorIndex =
+        (currentColorIndex + 1) % colorSets.length;
+
+    const colors = colorSets[currentColorIndex];
+
+    liquid.style.background = `
+        radial-gradient(
+            circle,
+            ${colors.center} 0%,
+            ${colors.middle} 30%,
+            ${colors.outer} 55%,
+            transparent 75%
+        )
+    `;
+
+}
+
+// Farbe bei jedem dritten Touch wechseln
+
+document.addEventListener("pointerdown", (event) => {
+
+    if (event.pointerType === "touch") {
+
+        touchCounter++;
+
+        if (touchCounter >= 3) {
+            changeLiquidColor();
+            touchCounter = 0;
+        }
+
+    }
+
+});
+
+// Auch am Desktop per Mausklick dreifach wechseln
+
+document.addEventListener("click", () => {
+
+    if (window.matchMedia("(hover: hover)").matches) {
+
+        touchCounter++;
+
+        if (touchCounter >= 3) {
+            changeLiquidColor();
+            touchCounter = 0;
+        }
+
+    }
+
+});
+
+// Maus und Finger bewegen den Effekt
+
+document.addEventListener("pointermove", (event) => {
+
+    if (
+        event.pointerType === "touch" ||
+        event.pointerType === "pen" ||
+        event.pointerType === "mouse"
+    ) {
+
+        targetX = event.clientX;
+        targetY = event.clientY;
+
+        background.classList.add("active");
+
+    }
+
+});
+
+document.addEventListener("pointerout", (event) => {
+
+    if (!event.relatedTarget) {
+        background.classList.remove("active");
+    }
+
+});
+
+window.addEventListener("blur", () => {
+    background.classList.remove("active");
+});
+
+// Sanftes Nachziehen
+
+function animateLiquid() {
+
+    currentX += (targetX - currentX) * 0.10;
+    currentY += (targetY - currentY) * 0.10;
+
+    liquid.style.left = currentX + "px";
+    liquid.style.top = currentY + "px";
+
+    requestAnimationFrame(animateLiquid);
+
+}
+
+if (!window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches) {
+
+    animateLiquid();
+
+}
 
 // ==========================================
 // START
