@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f42b87">
+<title>Perspektiv-Wechsel · Quatschfotos</title>
+<style>
+:root{
+  --pink:#ff3b96;--pink2:#ff78b8;--bg:#101014;--panel:#1b1b23;
+  --panel2:#252530;--text:#fff8fc;--muted:#b9b2bc;--line:#393440;
+  --radius:22px;--shadow:0 16px 38px #0005;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#632342 0,transparent 42%),var(--bg);color:var(--text);font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+.app{width:min(100%,480px);min-height:100vh;margin:auto;padding:20px 17px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.04em}
+.logo{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:var(--pink);font-size:23px;box-shadow:0 7px 22px #ff3b9645}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+.lang{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
+.lang button{border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:999px;font-size:13px;font-weight:800}
+.lang button.active{background:var(--pink);color:white}
+.hero{padding:10px 2px 0}
+.eyebrow{color:var(--pink2);font-size:11px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}
+h1{font-size:clamp(34px,9vw,48px);line-height:.98;letter-spacing:-.065em;margin:8px 0 10px}
+.hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.5;max-width:370px}
+.section-label{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:2px 0 9px}
+.categories{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cat{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--muted);padding:10px 3px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:800;transition:.18s}
+.cat .emoji{font-size:21px;line-height:1.2}
+.cat.active{background:#492039;border-color:var(--pink);color:white;box-shadow:inset 0 0 0 1px #ff3b9630}
+.card{background:linear-gradient(145deg,#22212b,#191920);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#3a2031;color:#ff9bc9;padding:7px 11px;font-size:11px;font-weight:900;letter-spacing:.04em}
+.count{font-size:11px;color:var(--muted);font-weight:800}
+.task-emoji{font-size:35px;margin:3px 0 8px}
+.task-title{font-size:25px;line-height:1.12;letter-spacing:-.045em;margin:0 0 9px}
+.task-desc{color:#d0c8d2;font-size:15px;line-height:1.55;margin:0}
+.actions{display:grid;grid-template-columns:1fr 1.15fr;gap:9px;margin-top:20px}
+.btn{border:0;border-radius:15px;padding:15px 13px;font-weight:900;font-size:14px;min-height:52px;transition:transform .12s,filter .12s}
+.btn:active,.cat:active{transform:scale(.97)}
+.btn-secondary{background:var(--panel2);border:1px solid var(--line);color:white}
+.btn-primary{background:var(--pink);color:white;box-shadow:0 8px 22px #ff3b9630}
+.btn-wide{width:100%}
+.hint{text-align:center;color:#8f8793;font-size:11px;line-height:1.45;margin:-6px 6px 0}
+.preview-wrap{display:none;gap:12px}
+.preview-wrap.show{display:grid}
+.preview-title{font-size:20px;letter-spacing:-.04em;margin:0}
+.preview-copy{font-size:13px;color:var(--muted);margin:4px 0 0}
+.preview-img{width:100%;display:block;border-radius:17px;border:1px solid var(--line);background:#09090c;max-height:62vh;object-fit:contain}
+.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.preview-actions .btn:last-child{grid-column:1/-1}
+.status{min-height:18px;color:var(--pink2);font-size:12px;text-align:center}
+.footer{text-align:center;color:#756e79;font-size:10px;margin-top:auto;padding-top:10px}
+input[type=file]{display:none}
+@media(min-width:520px){body{padding:22px 0}.app{min-height:calc(100vh - 44px);border:1px solid #ffffff0b;border-radius:30px;background:#111116;padding:24px 20px;box-shadow:0 25px 80px #0008}}
+@media(max-width:360px){.cat{font-size:10px}.cat .emoji{font-size:19px}.card{padding:17px}.task-title{font-size:23px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">📸</div><div>QUATSCHFOTOS<small>perspektiv-wechsel</small></div></div>
+    <div class="lang" aria-label="Sprache"><button id="deBtn" class="active" type="button">🇩🇪 DE</button><button id="enBtn" type="button">🇬🇧 EN</button></div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">Dein Blick. Deine Mission.</div>
+    <h1 data-i18n="headline">Mach die Welt<br>ein bisschen schräg.</h1>
+    <p data-i18n="intro">Kleine Foto-Missionen für unterwegs. Such dir eine Ecke aus und entdecke den Quatsch, der direkt vor deiner Nase liegt.</p>
+  </section>
+
+  <section>
+    <div class="section-label" data-i18n="choose">Worauf hast du Lust?</div>
+    <div class="categories" id="categories">
+      <button class="cat active" data-category="Alle"><span class="emoji">🎲</span><span data-cat="Alle">Alle</span></button>
+      <button class="cat" data-category="Stadt"><span class="emoji">🏙️</span><span data-cat="Stadt">Stadt</span></button>
+      <button class="cat" data-category="Natur"><span class="emoji">🌿</span><span data-cat="Natur">Natur</span></button>
+      <button class="cat" data-category="Zuhause"><span class="emoji">🏠</span><span data-cat="Zuhause">Zuhause</span></button>
+      <button class="cat" data-category="Freunde"><span class="emoji">🫂</span><span data-cat="Freunde">Freunde</span></button>
+    </div>
+  </section>
+
+  <section class="card" id="taskCard">
+    <div class="card-head"><span class="pill" id="categoryBadge">🎲 ALLE</span><span class="count" id="taskCount">IDEENJÄGER · 42</span></div>
+    <div class="task-emoji" id="taskEmoji">🧐</div>
+    <h2 class="task-title" id="taskTitle">Finde den heimlichen Star.</h2>
+    <p class="task-desc" id="taskDescription">Such dir einen Gegenstand, der aussieht, als wäre er der Hauptdarsteller eines Films. Gib ihm ein dramatisches Porträt.</p>
+    <div class="actions">
+      <button class="btn btn-secondary" id="nextBtn" type="button">🔄 Nächste Idee</button>
+      <button class="btn btn-primary" id="photoBtn" type="button">📷 Foto machen</button>
+    </div>
+  </section>
+  <p class="hint" data-i18n="privacy">Deine Fotos bleiben auf deinem Gerät. Es wird nichts hochgeladen.</p>
+
+  <section class="preview-wrap" id="previewWrap">
+    <div><h2 class="preview-title" data-i18n="yourCard">Deine Quatschkarte ist fertig!</h2><p class="preview-copy" data-i18n="previewHint">Bereit zum Sammeln, Verschicken oder Angeben.</p></div>
+    <img id="previewImage" class="preview-img" alt="Generierte Foto-Sammelkarte">
+    <div class="preview-actions">
+      <button class="btn btn-primary" id="saveBtn" type="button">⬇️ Auf Handy speichern</button>
+      <button class="btn btn-secondary" id="shareBtn" type="button">↗️ Teilen</button>
+      <button class="btn btn-secondary" id="againBtn" type="button">✨ Neues Foto / Andere Idee</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <input id="photoInput" type="file" accept="image/*" capture="environment">
+  <canvas id="canvas" hidden></canvas>
+  <footer class="footer" data-i18n="footer">PERSPEKTIV-WECHSEL · 100 % lokal · 0 % Upload · 100 % Quatsch</footer>
+</main>
+<script>
+"use strict";
+
+// 42 eigene Foto-Ideen: 10 Stadt, 10 Natur, 11 Zuhause, 11 Freunde.
+const TASKS = [
+{id:1,category:"Stadt",emoji:"🕵️",title:{de:"Der heimliche Hauptdarsteller",en:"The secret main character"},description:{de:"Finde einen Gegenstand auf der Straße, der aussieht, als hätte er eine große Geschichte zu erzählen. Fotografiere ihn wie einen Filmstar.",en:"Find an object on the street that looks like it has a big story to tell. Photograph it like a movie star."}},
+{id:2,category:"Stadt",emoji:"👀",title:{de:"Augen überall",en:"Eyes are everywhere"},description:{de:"Entdecke ein Gebäude, eine Fassade oder ein Objekt, das dich irgendwie an ein Gesicht erinnert. Beweise: Die Stadt beobachtet dich.",en:"Spot a building, facade or object that somehow looks like a face. Proof that the city is watching you."}},
+{id:3,category:"Stadt",emoji:"🧍",title:{de:"Winziges Drama",en:"Tiny drama"},description:{de:"Fotografiere eine ganz normale Straßenszene aus einer ungewöhnlich tiefen Perspektive – als wäre sie eine epische Filmszene.",en:"Photograph an ordinary street scene from an unusually low angle, as if it were an epic movie scene."}},
+{id:4,category:"Stadt",emoji:"🎨",title:{de:"Farb-Alarm",en:"Colour alert"},description:{de:"Finde drei Dinge in derselben knalligen Farbe. Bring sie gemeinsam in ein Bild, als wäre das so geplant gewesen.",en:"Find three things in the same bold colour. Frame them together as if it was totally intentional."}},
+{id:5,category:"Stadt",emoji:"🚪",title:{de:"Portal in eine andere Welt",en:"Portal to another world"},description:{de:"Finde eine Tür, ein Tor oder einen Durchgang. Fotografiere ihn so, dass man sofort wissen will, was dahinter liegt.",en:"Find a door, gate or passage. Photograph it so everyone wants to know what's on the other side."}},
+{id:6,category:"Stadt",emoji:"🪧",title:{de:"Schildbürger",en:"Sign of the times"},description:{de:"Finde ein Schild mit einem besonders seltsamen, lustigen oder unfreiwillig poetischen Text. Der Text muss im Foto lesbar sein.",en:"Find a sign with a particularly strange, funny or accidentally poetic message. Make sure the words are readable."}},
+{id:7,category:"Stadt",emoji:"🧱",title:{de:"Textur-Tourist",en:"Texture tourist"},description:{de:"Geh ganz nah an eine spannende Oberfläche heran: Mauer, Pflaster, Rost oder Lack. Mach daraus eine abstrakte Landschaft.",en:"Get close to an interesting surface: brick, pavement, rust or paint. Turn it into an abstract landscape."}},
+{id:8,category:"Stadt",emoji:"🚲",title:{de:"Parkplatz-Poesie",en:"Parking poetry"},description:{de:"Finde ein abgestelltes Fahrrad, einen Roller oder Einkaufswagen. Gib ihm mit deinem Bild den Auftritt eines Luxusprodukts.",en:"Find a parked bike, scooter or shopping trolley. Give it the glamorous treatment of a luxury product."}},
+{id:9,category:"Stadt",emoji:"🪟",title:{de:"Rahmen im Rahmen",en:"Frame within a frame"},description:{de:"Fotografiere etwas Interessantes durch ein Fenster, einen Zaun oder einen Torbogen. Nutze den Rahmen bewusst.",en:"Photograph something interesting through a window, fence or archway. Make the frame part of the composition."}},
+{id:10,category:"Stadt",emoji:"🦆",title:{de:"Unerwarteter Fund",en:"Unexpected discovery"},description:{de:"Finde das seltsamste kleine Detail in deiner Umgebung. Es muss nicht schön sein – nur einen zweiten Blick verdienen.",en:"Find the strangest little detail around you. It doesn't have to be pretty – it just has to deserve a second look."}},
+{id:11,category:"Natur",emoji:"🍄",title:{de:"Waldwesen auf Besuch",en:"A woodland visitor"},description:{de:"Finde etwas in der Natur, das wie ein kleines Wesen aussieht. Gib ihm einen Namen und fotografiere sein Porträt.",en:"Find something in nature that looks like a tiny creature. Give it a name and take its portrait."}},
+{id:12,category:"Natur",emoji:"🌱",title:{de:"Ganz großes Kino, ganz klein",en:"Big drama, tiny subject"},description:{de:"Geh auf Augenhöhe mit einem winzigen Blatt, einer Blüte oder einem Stein. Mach es zum Star des Bildes.",en:"Get down to the level of a tiny leaf, flower or stone. Make it the star of your photo."}},
+{id:13,category:"Natur",emoji:"☁️",title:{de:"Wolken-Wunschkino",en:"Cloud imagination"},description:{de:"Such eine Wolke, die wie etwas anderes aussieht. Fotografiere sie und verrate später, was du darin erkannt hast.",en:"Find a cloud that looks like something else. Photograph it and tell someone what you saw in it."}},
+{id:14,category:"Natur",emoji:"🪵",title:{de:"Das Gesicht im Holz",en:"Face in the wood"},description:{de:"Suche nach Mustern, Astlöchern oder Rindenstrukturen, die ein Gesicht oder eine Figur bilden.",en:"Look for patterns, knots or bark textures that form a face or a character."}},
+{id:15,category:"Natur",emoji:"💧",title:{de:"Mini-Universum",en:"Mini universe"},description:{de:"Finde einen Wassertropfen, eine Pfütze oder eine Spiegelung. Fange darin eine kleine Welt ein.",en:"Find a water drop, puddle or reflection. Capture a tiny world inside it."}},
+{id:16,category:"Natur",emoji:"🍂",title:{de:"Blatt mit Attitüde",en:"Leaf with attitude"},description:{de:"Finde ein besonders zerknittertes, buntes oder eigenwilliges Blatt. Fotografiere es wie ein Model auf dem Laufsteg.",en:"Find a particularly crumpled, colourful or unusual leaf. Photograph it like a runway model."}},
+{id:17,category:"Natur",emoji:"🪨",title:{de:"Steinreich",en:"Rock royalty"},description:{de:"Such einen Stein, der auffällig geformt ist. Setze ihn so in Szene, als wäre er ein wertvoller Schatz.",en:"Find an unusually shaped stone. Stage it as if it were a priceless treasure."}},
+{id:18,category:"Natur",emoji:"🌳",title:{de:"Baum mit Charakter",en:"A tree with character"},description:{de:"Finde einen Baum, der eine besondere Haltung oder Form hat. Sein Foto soll seine Persönlichkeit zeigen.",en:"Find a tree with a distinctive posture or shape. Your photo should show its personality."}},
+{id:19,category:"Natur",emoji:"🕸️",title:{de:"Meisterwerk im Kleinen",en:"A tiny masterpiece"},description:{de:"Entdecke ein feines Naturdetail – Spinnennetz, Samenstand oder Blattader. Geh näher ran, ohne etwas zu beschädigen.",en:"Discover a delicate natural detail – a web, seed head or leaf vein. Get closer without disturbing it."}},
+{id:20,category:"Natur",emoji:"🌾",title:{de:"Schiefe Schönheit",en:"Crooked beauty"},description:{de:"Finde etwas, das schief, krumm oder unperfekt gewachsen ist. Zeig, warum genau das seinen Charme ausmacht.",en:"Find something crooked, wonky or imperfectly grown. Show why that's exactly what makes it charming."}},
+{id:21,category:"Zuhause",emoji:"🧦",title:{de:"Socke auf Weltreise",en:"The travelling sock"},description:{de:"Wähle eine Socke und fotografiere sie an einem Ort, an dem sie absolut nichts verloren hat.",en:"Pick a sock and photograph it somewhere it absolutely does not belong."}},
+{id:22,category:"Zuhause",emoji:"🍌",title:{de:"Obst mit Persönlichkeit",en:"Fruit with personality"},description:{de:"Arrangiere ein Stück Obst so, dass es eine Emotion ausdrückt. Wütend, verliebt oder maximal verwirrt – du entscheidest.",en:"Arrange a piece of fruit so it expresses an emotion. Angry, in love or completely confused – you decide."}},
+{id:23,category:"Zuhause",emoji:"🪑",title:{de:"Möbel-Casting",en:"Furniture audition"},description:{de:"Fotografiere einen Stuhl oder ein anderes Möbelstück aus einer dramatischen Perspektive. Es bewirbt sich für eine Hauptrolle.",en:"Photograph a chair or another piece of furniture from a dramatic angle. It's auditioning for a leading role."}},
+{id:24,category:"Zuhause",emoji:"🧸",title:{de:"Spielzeug-Urlaub",en:"Toy holiday"},description:{de:"Setze ein kleines Objekt oder Kuscheltier an einen Ort, an dem es gerade Urlaub zu machen scheint.",en:"Place a small object or soft toy somewhere it looks like it's enjoying a holiday."}},
+{id:25,category:"Zuhause",emoji:"🥄",title:{de:"Löffel-Perspektive",en:"Spoon perspective"},description:{de:"Fotografiere einen Löffel oder ein anderes Küchenutensil so, als wäre es ein futuristisches Raumschiff.",en:"Photograph a spoon or another kitchen utensil as if it were a futuristic spaceship."}},
+{id:26,category:"Zuhause",emoji:"🧴",title:{de:"Produkt des Jahres",en:"Product of the year"},description:{de:"Wähle einen völlig alltäglichen Gegenstand und mach ein übertrieben edles Werbefoto davon.",en:"Choose a completely ordinary object and create an ridiculously premium advertising shot for it."}},
+{id:27,category:"Zuhause",emoji:"🧩",title:{de:"Chaos-Komposition",en:"Organised chaos"},description:{de:"Arrangiere fünf herumliegende Dinge zu einem Bild, das überraschend ordentlich oder kunstvoll aussieht.",en:"Arrange five things lying around into a picture that looks surprisingly tidy or artistic."}},
+{id:28,category:"Zuhause",emoji:"🪞",title:{de:"Spieglein, Spieglein",en:"Mirror, mirror"},description:{de:"Nutze einen Spiegel für eine ungewöhnliche Perspektive. Fotografiere eine Spiegelung, nicht einfach nur dich selbst.",en:"Use a mirror for an unusual perspective. Photograph a reflection, not just yourself."}},
+{id:29,category:"Zuhause",emoji:"🧊",title:{de:"Eiskalt erwischt",en:"Caught on ice"},description:{de:"Finde etwas im Kühlschrank oder Gefrierfach, das eine überraschende Form oder Farbe hat. Mach ein Fundstück-Foto.",en:"Find something in the fridge or freezer with a surprising shape or colour. Photograph it like a rare discovery."}},
+{id:30,category:"Zuhause",emoji:"💡",title:{de:"Lichtgestalt",en:"Light character"},description:{de:"Nutze eine Lampe oder Sonnenlicht, um einen gewöhnlichen Gegenstand mit einem ungewöhnlichen Schatten zu inszenieren.",en:"Use a lamp or sunlight to stage an ordinary object with an unusual shadow."}},
+{id:31,category:"Zuhause",emoji:"📚",title:{de:"Bücher-Bergsteiger",en:"Book mountaineer"},description:{de:"Baue aus Büchern oder Zeitschriften eine kleine Landschaft. Fotografiere sie aus der Perspektive einer winzigen Figur.",en:"Build a tiny landscape from books or magazines. Photograph it from the perspective of a tiny character."}},
+{id:32,category:"Freunde",emoji:"🕶️",title:{de:"Covermodel wider Willen",en:"Accidental cover star"},description:{de:"Eine Person macht eine möglichst übertriebene Pose für das Cover eines erfundenen Magazins. Titel im Kopf dazudenken!",en:"One person strikes an outrageously dramatic pose for the cover of an imaginary magazine. Invent the headline!"}},
+{id:33,category:"Freunde",emoji:"🧍‍♂️",title:{de:"Menschliches Denkmal",en:"Human monument"},description:{de:"Eine Person steht möglichst regungslos wie eine Statue. Fotografiere sie so, als wäre sie eine berühmte Sehenswürdigkeit.",en:"One person stands perfectly still like a statue. Photograph them as if they were a famous landmark."}},
+{id:34,category:"Freunde",emoji:"🤏",title:{de:"Riesig oder winzig?",en:"Giant or tiny?"},description:{de:"Spielt mit der Perspektive: Eine Person scheint einen weit entfernten Gegenstand zwischen den Fingern zu halten.",en:"Play with perspective: make it look like one person is holding a distant object between their fingers."}},
+{id:35,category:"Freunde",emoji:"😂",title:{de:"Synchron daneben",en:"Perfectly out of sync"},description:{de:"Alle machen gleichzeitig eine möglichst alberne Bewegung. Der Schnappschuss soll den maximalen Bewegungs-Quatsch einfangen.",en:"Everyone makes the silliest movement at the same time. Capture the maximum amount of motion-fuelled nonsense."}},
+{id:36,category:"Freunde",emoji:"🧑‍🍳",title:{de:"Chefkoch Chaos",en:"Chef of chaos"},description:{de:"Eine Person präsentiert einen ganz normalen Snack wie ein Sternekoch sein Meisterwerk. Je ernster die Miene, desto besser.",en:"One person presents an ordinary snack like a Michelin-starred chef. The more serious the face, the better."}},
+{id:37,category:"Freunde",emoji:"🦖",title:{de:"Unsichtbares Haustier",en:"Invisible pet"},description:{de:"Eine Person tut so, als würde sie ein unsichtbares Tier an der Leine führen. Fotografiere den völlig normalen Spaziergang.",en:"Someone pretends to walk an invisible pet on a leash. Photograph this perfectly normal stroll."}},
+{id:38,category:"Freunde",emoji:"🪩",title:{de:"Albumcover der Gruppe",en:"The group's album cover"},description:{de:"Stellt euch wie eine Band für euer erstes Album auf. Gebt dem Foto einen Namen, der viel zu dramatisch ist.",en:"Pose like a band for your debut album. Give the photo a title that's wildly overdramatic."}},
+{id:39,category:"Freunde",emoji:"🧠",title:{de:"Gedankenübertragung",en:"Mind connection"},description:{de:"Zwei Personen versuchen exakt dieselbe Pose oder denselben Gesichtsausdruck zu machen – ohne sich abzusprechen.",en:"Two people try to make exactly the same pose or facial expression without coordinating first."}},
+{id:40,category:"Freunde",emoji:"🧳",title:{de:"Touristen im eigenen Leben",en:"Tourists in your own life"},description:{de:"Eine Person posiert vor einem völlig gewöhnlichen Ort, als wäre sie gerade an einem weltberühmten Reiseziel angekommen.",en:"Someone poses in front of a completely ordinary place as if they've just arrived at a world-famous destination."}},
+{id:41,category:"Freunde",emoji:"🫡",title:{de:"Die völlig unnötige Ehrung",en:"An entirely unnecessary award"},description:{de:"Verleiht einer Person einen imaginären Preis für eine absurde Leistung. Das Foto muss die Preisverleihung festhalten.",en:"Give someone an imaginary award for an absurd achievement. The photo must capture the award ceremony."}},
+{id:42,category:"Freunde",emoji:"🧩",title:{de:"Das menschliche Puzzle",en:"The human puzzle"},description:{de:"Stellt euch so hintereinander oder nebeneinander, dass eure Körper zusammen eine möglichst absurde Form ergeben.",en:"Line up or pose together so your bodies combine into the most ridiculous shape possible."}}
+];
+
+const TEXT = {
+de:{eyebrow:"Dein Blick. Deine Mission.",headline:"Mach die Welt<br>ein bisschen schräg.",intro:"Kleine Foto-Missionen für unterwegs. Such dir eine Ecke aus und entdecke den Quatsch, der direkt vor deiner Nase liegt.",choose:"Worauf hast du Lust?",all:"Alle",next:"🔄 Nächste Idee",photo:"📷 Foto machen",privacy:"Deine Fotos bleiben auf deinem Gerät. Es wird nichts hochgeladen.",yourCard:"Deine Quatschkarte ist fertig!",previewHint:"Bereit zum Sammeln, Verschicken oder Angeben.",save:"⬇️ Auf Handy speichern",share:"↗️ Teilen",again:"✨ Neues Foto / Andere Idee",footer:"PERSPEKTIV-WECHSEL · 100 % lokal · 0 % Upload · 100 % Quatsch",taskCount:"IDEENJÄGER · 42",badgeAll:"🎲 ALLE",saved:"Dein Bild wurde zum Speichern vorbereitet.",shareUnsupported:"Dein Browser kann keine Bilddateien direkt teilen. Speichere das Bild und teile es anschließend aus deiner Galerie.",shareError:"Teilen hat nicht geklappt. Du kannst das Bild stattdessen speichern.",fileError:"Das Bild konnte leider nicht verarbeitet werden. Versuch es bitte mit einem anderen Foto.",banner:"PERSPEKTIV-WECHSEL",camera:"Kamera oder Galerie öffnen"},
+en:{eyebrow:"Your view. Your mission.",headline:"Make the world<br>a little weird.",intro:"Tiny photo missions for wherever you are. Pick a category and find the nonsense hiding right in front of you.",choose:"What are you in the mood for?",all:"All",next:"🔄 Next idea",photo:"📷 Take a photo",privacy:"Your photos stay on your device. Nothing gets uploaded.",yourCard:"Your silly card is ready!",previewHint:"Ready to collect, share or show off.",save:"⬇️ Save to device",share:"↗️ Share",again:"✨ New photo / Another idea",footer:"PERSPEKTIV-WECHSEL · 100% LOCAL · 0% UPLOAD · 100% NONSENSE",taskCount:"IDEA HUNTER · 42",badgeAll:"🎲 ALL",saved:"Your image is ready to save.",shareUnsupported:"Your browser can't share image files directly. Save the image and share it from your photo gallery instead.",shareError:"Sharing didn't work. You can save the image instead.",fileError:"Sorry, this image couldn't be processed. Please try another photo.",banner:"PERSPEKTIV-WECHSEL",camera:"Open camera or photo library"}
+};
+const CAT = {
+de:{Alle:"Alle",Stadt:"Stadt",Natur:"Natur",Zuhause:"Zuhause",Freunde:"Freunde"},
+en:{Alle:"All",Stadt:"City",Natur:"Nature",Zuhause:"Home",Freunde:"Friends"}
+};
+const CAT_EMOJI={Alle:"🎲",Stadt:"🏙️",Natur:"🌿",Zuhause:"🏠",Freunde:"🫂"};
+let language="de", category="Alle", currentTask=null, previousIds=[], currentBlob=null, currentUrl=null;
+const $=id=>document.getElementById(id);
+const photoInput=$("photoInput"), canvas=$("canvas"), ctx=canvas.getContext("2d",{alpha:false});
+
+function tr(key){return TEXT[language][key]}
+function taskText(task,field){return task[field][language]}
+function setLanguage(lang){
+  language=lang;document.documentElement.lang=lang;
+  $("deBtn").classList.toggle("active",lang==="de");$("enBtn").classList.toggle("active",lang==="en");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;el.innerHTML=tr(key)});
+  document.querySelectorAll("[data-cat]").forEach(el=>{el.textContent=CAT[lang][el.dataset.cat]});
+  $("nextBtn").textContent=tr("next");$("photoBtn").textContent=tr("photo");
+  $("saveBtn").textContent=tr("save");$("shareBtn").textContent=tr("share");$("againBtn").textContent=tr("again");
+  $("taskCount").textContent=tr("taskCount");
+  renderTask();
+  if(currentTask && $("previewWrap").classList.contains("show")) renderCard();
+}
+function chooseCategory(cat){
+  category=cat;
+  document.querySelectorAll(".cat").forEach(btn=>btn.classList.toggle("active",btn.dataset.category===cat));
+  previousIds=[];pickTask();
+}
+function pickTask(){
+  const pool=TASKS.filter(t=>category==="Alle"||t.category===category);
+  let available=pool.filter(t=>!previousIds.includes(t.id));
+  if(!available.length){previousIds=[];available=pool}
+  const picked=available[Math.floor(Math.random()*available.length)];
+  previousIds.push(picked.id);currentTask=picked;renderTask();
+}
+function renderTask(){
+  if(!currentTask)return;
+  $("taskEmoji").textContent=currentTask.emoji;
+  $("taskTitle").textContent=taskText(currentTask,"title");
+  $("taskDescription").textContent=taskText(currentTask,"description");
+  $("categoryBadge").textContent=CAT_EMOJI[currentTask.category]+" "+CAT[language][currentTask.category].toLocaleUpperCase(language);
+  $("taskCount").textContent=tr("taskCount");
+}
+function resetPreview(){
+  $("previewWrap").classList.remove("show");$("taskCard").style.display="";
+  $("status").textContent="";
+  if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
+  currentBlob=null;$("previewImage").removeAttribute("src");
+}
+function loadImage(file){
+  // createImageBitmap respektiert in aktuellen Browsern die EXIF-Orientierung.
+  if("createImageBitmap" in window){
+    return createImageBitmap(file,{imageOrientation:"from-image"}).catch(()=>loadImageElement(file));
+  }
+  return loadImageElement(file);
+}
+function loadImageElement(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Image load failed"))};
+    img.src=url;
+  });
+}
+function roundedRect(context,x,y,w,h,r){
+  const radius=Math.min(r,w/2,h/2);context.beginPath();
+  context.moveTo(x+radius,y);context.arcTo(x+w,y,x+w,y+h,radius);
+  context.arcTo(x+w,y+h,x,y+h,radius);context.arcTo(x,y+h,x,y,radius);
+  context.arcTo(x,y,x+w,y,radius);context.closePath();
+}
+function wrapText(context,text,maxWidth){
+  const words=text.split(/\s+/),lines=[];let line="";
+  for(const word of words){
+    const test=line?line+" "+word:word;
+    if(context.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test;
+  }
+  if(line)lines.push(line);return lines;
+}
+async function renderCard(){
+  if(!currentTask||!currentBlob)return;
+  const image=await loadImage(currentBlob);
+  try{
+    const iw=image.width||image.naturalWidth,ih=image.height||image.naturalHeight;
+    const scale=Math.min(1,1200/iw,1600/ih);
+    const w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
+    const pad=34,header=190,footer=66;
+    canvas.width=w;canvas.height=h+header+footer;
+    ctx.fillStyle="#111116";ctx.fillRect(0,0,canvas.width,canvas.height);
+    // Pinker Titelbereich
+    const grad=ctx.createLinearGradient(0,0,w,header);
+    grad.addColorStop(0,"#ff3b96");grad.addColorStop(1,"#b91e69");
+    ctx.fillStyle=grad;ctx.fillRect(0,0,w,header);
+    const title=taskText(currentTask,"title"),desc=taskText(currentTask,"description");
+    const compact=w<500,margin=compact?22:34;
+    ctx.fillStyle="#fff";ctx.textBaseline="top";
+    ctx.font=`900 ${compact?13:16}px system-ui, sans-serif`;
+    ctx.fillText("📸  PERSPEKTIV-WECHSEL",margin,20);
+    ctx.font=`900 ${compact?27:38}px system-ui, sans-serif`;
+    const titleLines=wrapText(ctx,title,w-margin*2).slice(0,2);
+    let y=compact?52:58;
+    titleLines.forEach(line=>{ctx.fillText(line,margin,y);y+=compact?34:45});
+    ctx.font=`500 ${compact?13:17}px system-ui, sans-serif`;
+    const descLines=wrapText(ctx,desc,w-margin*2).slice(0,3);
+    y+=5;descLines.forEach(line=>{ctx.fillText(line,margin,y);y+=compact?19:24});
+    // Foto ohne Verzerrung, vollständig sichtbar (Letterboxing falls nötig).
+    const areaY=header,areaH=h;
+    const fit=Math.min(w/iw,areaH/ih),dw=iw*fit,dh=ih*fit;
+    ctx.fillStyle="#0b0b0e";ctx.fillRect(0,areaY,w,areaH);
+    ctx.drawImage(image,(w-dw)/2,areaY+(areaH-dh)/2,dw,dh);
+    ctx.fillStyle="#17151d";ctx.fillRect(0,header+h,w,footer);
+    ctx.fillStyle="#ff8bc1";ctx.font=`800 ${compact?12:15}px system-ui, sans-serif`;
+    ctx.fillText(CAT[language][currentTask.category].toUpperCase(language),margin,header+h+22);
+    ctx.textAlign="right";ctx.fillStyle="#bcb3c0";ctx.font=`700 ${compact?11:13}px system-ui, sans-serif`;
+    ctx.fillText("MADE WITH QUATSCHFOTOS",w-margin,header+h+23);ctx.textAlign="left";
+    currentBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Canvas export failed")),"image/jpeg",.9));
+    currentUrl=URL.createObjectURL(currentBlob);$("previewImage").src=currentUrl;
+    $("taskCard").style.display="none";$("previewWrap").classList.add("show");
+    if(image.close)image.close();
+  }catch(err){if(image.close)image.close();throw err}
+}
+async function handlePhoto(file){
+  if(!file)return;
+  $("status").textContent="";
+  try{currentBlob=file;await renderCard()}
+  catch(err){console.error(err);$("status").textContent=tr("fileError")}
+}
+$("categories").addEventListener("click",e=>{
+  const button=e.target.closest("[data-category]");if(button)chooseCategory(button.dataset.category);
+});
+$("nextBtn").addEventListener("click",pickTask);
+$("photoBtn").addEventListener("click",()=>photoInput.click());
+photoInput.addEventListener("change",e=>{handlePhoto(e.target.files&&e.target.files[0]);e.target.value=""});
+$("deBtn").addEventListener("click",()=>setLanguage("de"));
+$("enBtn").addEventListener("click",()=>setLanguage("en"));
+$("againBtn").addEventListener("click",()=>{resetPreview();pickTask();window.scrollTo({top:0,behavior:"smooth"})});
+$("saveBtn").addEventListener("click",()=>{
+  if(!currentBlob)return;
+  const link=document.createElement("a"),url=URL.createObjectURL(currentBlob);
+  link.href=url;link.download="perspektiv-wechsel-quatschfoto.jpg";document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);$("status").textContent=tr("saved");
+});
+$("shareBtn").addEventListener("click",async()=>{
+  if(!currentBlob)return;
+  const file=new File([currentBlob],"perspektiv-wechsel.jpg",{type:"image/jpeg"});
+  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+    try{await navigator.share({files:[file],title:"Perspektiv-Wechsel",text:taskText(currentTask,"title")})}
+    catch(err){if(err.name!=="AbortError")$("status").textContent=tr("shareError")}
+  }else{$("status").textContent=tr("shareUnsupported")}
+});
+pickTask();
+</script>
+</body>
+</html>
